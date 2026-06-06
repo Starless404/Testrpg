@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SLF Project: Mutation Horizon</title>
+    <title>SLF Project: Adaptive Apocalypse</title>
     <style>
         :root {
-            --bg-dark: #0a0c10; --panel-bg: #131722; --border-blue: #00d4ff;
+            --bg-dark: #07090e; --panel-bg: #111520; --border-blue: #00d4ff;
             --fire: #ff4d4d; --water: #3399ff; --wind: #2ecc71; --phys: #e0e0e0;
-            --heal: #2196f3; --void: #b026ff;
+            --heal: #ff66b2; --void: #b026ff; --tier-gold: #ffd700;
         }
         body {
             margin: 0; padding: 0; background-color: var(--bg-dark); color: #fff;
@@ -17,16 +17,17 @@
             user-select: none;
         }
 
-        /* --- TOP SCREEN: THE BATTLEFIELD --- */
+        /* --- TOP SCREEN: THE ADAPTIVE BATTLEFIELD --- */
         #battlefield {
-            height: 40%; background: linear-gradient(to bottom, #0d1117, #161b22);
+            height: 38%; background: linear-gradient(to bottom, #090d14, #121824);
             border-bottom: 3px solid var(--border-blue); position: relative; overflow: hidden;
-            transition: background-color 0.15s ease;
+            transition: background-color 0.1s ease;
         }
         #ui-overlay {
             position: absolute; top: 10px; left: 10px; z-index: 10;
-            font-size: 0.85rem; font-weight: bold; background: rgba(0,0,0,0.6);
-            padding: 5px 10px; border-radius: 4px; border: 1px solid #333;
+            font-size: 0.85rem; font-weight: bold; background: rgba(0,0,0,0.8);
+            padding: 6px 12px; border-radius: 4px; border: 1px solid #333;
+            display: flex; gap: 15px;
         }
         #player {
             position: absolute; width: 24px; height: 24px; background: #fff;
@@ -36,92 +37,109 @@
         }
         .enemy {
             position: absolute; width: 20px; height: 20px; background: #ff3333;
-            border-radius: 4px; top: 50%; right: -30px; transform: translateY(-50%);
-            transition: background 0.3s;
+            border-radius: 4px; top: 50%; right: -40px; transform: translateY(-50%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; font-weight: bold; color: #fff;
+        }
+        .enemy.elite {
+            width: 32px; height: 32px; background: #ffaa00 !important;
+            border: 2px solid #fff; box-shadow: 0 0 10px #ffaa00;
+        }
+        .enemy.boss {
+            width: 55px; height: 55px; background: linear-gradient(45deg, #ff3300, #b026ff) !important;
+            border: 3px solid var(--tier-gold); box-shadow: 0 0 20px #ff3300;
+            font-size: 0.8rem;
         }
         .enemy.mind-controlled {
             background: var(--void) !important;
-            box-shadow: 0 0 10px var(--void);
+            box-shadow: 0 0 14px var(--void); border-color: #fff !important;
+        }
+        .projectile {
+            position: absolute; border-radius: 50%; pointer-events: none;
+            z-index: 9; transform: translate(-50%, -50%);
+            transition: left 0.18s linear, top 0.18s linear;
         }
         .vfx {
             position: absolute; pointer-events: none; border-radius: 50%;
-            animation: explode 0.4s ease-out forwards; z-index: 4;
+            transform: translate(-50%, -50%); animation: explode 0.5s ease-out forwards; z-index: 4;
         }
         @keyframes explode {
-            0% { width: 0; height: 0; opacity: 1; transform: translate(-50%, -50%); }
-            100% { width: 100px; height: 100px; opacity: 0; transform: translate(-50%, -50%); }
+            0% { width: 0px; height: 0px; opacity: 1; }
+            100% { opacity: 0; }
         }
 
-        /* --- BOTTOM SCREEN: THE LAB --- */
-        #gameplay-panel { height: 60%; display: flex; background-color: var(--bg-dark); }
+        /* --- BOTTOM SCREEN: SYNTHESIS LAB --- */
+        #gameplay-panel { height: 62%; display: flex; background-color: var(--bg-dark); }
         .column { padding: 15px; display: flex; flex-direction: column; box-sizing: border-box; }
         
-        #library-zone { width: 32%; border-right: 1px solid #222; background: var(--panel-bg); }
-        .element-tabs { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+        #library-zone { width: 35%; border-right: 1px solid #1a2233; background: var(--panel-bg); }
+        .element-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
         .tab {
-            padding: 4px 8px; font-size: 0.75rem; cursor: pointer; background: #222;
-            border: 1px solid #444; text-transform: uppercase; font-weight: bold;
+            padding: 4px 8px; font-size: 0.7rem; cursor: pointer; background: #1a1f2c;
+            border: 1px solid #333; text-transform: uppercase; font-weight: bold; border-radius: 3px;
         }
         .tab.active { background: var(--border-blue); color: #000; border-color: #fff; }
         #library-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 5px; }
 
-        #center-zone { width: 68%; gap: 15px; }
-        #action-bar-container { background: var(--panel-bg); padding: 10px; border-radius: 6px; border: 1px solid #333; }
-        .section-title { font-size: 0.8rem; text-transform: uppercase; color: #888; margin-bottom: 5px; letter-spacing: 1px; }
-        .slots-row { display: flex; gap: 10px; }
+        #center-zone { width: 65%; gap: 12px; }
+        #action-bar-container { background: var(--panel-bg); padding: 10px; border-radius: 6px; border: 1px solid #222; }
+        .section-title { font-size: 0.75rem; text-transform: uppercase; color: #666; margin-bottom: 5px; letter-spacing: 1px; font-weight: bold; }
+        .slots-row { display: flex; gap: 8px; }
         
         .action-slot {
-            width: 70px; height: 70px; background: rgba(0,0,0,0.4); border: 2px dashed #444;
-            border-radius: 6px; display: flex; align-items: center; justify-content: center;
-            position: relative; cursor: pointer; font-size: 0.65rem; text-align: center; font-weight: bold;
+            width: 80px; height: 75px; background: rgba(0,0,0,0.5); border: 2px dashed #333;
+            border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; cursor: pointer; font-size: 0.65rem; text-align: center;
             padding: 4px; box-sizing: border-box; overflow: hidden;
         }
-        .action-slot.filled { border-style: solid; border-color: var(--border-blue); background: #1f2430; }
+        .action-slot.filled { border-style: solid; border-color: var(--border-blue); background: #171c28; }
+        .slot-tier { font-size: 0.55rem; color: var(--tier-gold); margin-top: 2px; }
 
         #forge-container {
-            flex: 1; background: var(--panel-bg); border-radius: 6px; border: 1px solid #333;
+            flex: 1; background: var(--panel-bg); border-radius: 6px; border: 1px solid #222;
             display: flex; flex-direction: column; padding: 15px;
         }
-        .forge-slots { display: flex; justify-content: center; align-items: center; gap: 30px; flex: 1; }
+        .forge-slots { display: flex; justify-content: center; align-items: center; gap: 20px; flex: 1; }
         .forge-slot {
-            width: 90px; height: 90px; background: rgba(0,0,0,0.5); border: 2px solid #555;
-            border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+            width: 110px; height: 95px; background: rgba(0,0,0,0.6); border: 2px solid #444;
+            border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
             font-size: 0.75rem; text-align: center; font-weight: bold; padding: 6px; box-sizing: border-box;
         }
         #forge-btn {
-            align-self: center; padding: 10px 30px; background: transparent; border: 2px solid var(--border-blue);
-            color: var(--border-blue); font-weight: bold; text-transform: uppercase; cursor: pointer; border-radius: 4px;
+            align-self: center; padding: 12px 40px; background: transparent; border: 2px solid var(--border-blue);
+            color: var(--border-blue); font-weight: bold; text-transform: uppercase; cursor: pointer; border-radius: 4px; letter-spacing: 1px;
         }
         #forge-btn:hover:not(:disabled) { background: var(--border-blue); color: #000; box-shadow: 0 0 15px var(--border-blue); }
-        #forge-btn:disabled { border-color: #444; color: #555; cursor: not-allowed; }
+        #forge-btn:disabled { border-color: #333; color: #555; cursor: not-allowed; }
 
         /* Skill Cards */
         .skill-card {
-            padding: 8px; border-radius: 4px; background: #1f2430; border-left: 4px solid var(--phys);
-            cursor: pointer; font-size: 0.75rem; user-select: none; transition: 0.2s;
+            padding: 10px; border-radius: 4px; background: #161a24; border-left: 4px solid var(--phys);
+            cursor: pointer; font-size: 0.75rem; transition: 0.15s; position: relative;
         }
-        .skill-card:hover { transform: translateX(3px); background: #282f42; }
-        .skill-card.selected { border-color: #ffcc00 !important; background: #2d313d; }
-        
-        .el-fire { border-left-color: var(--fire) !important; }
-        .el-water { border-left-color: var(--water) !important; }
-        .el-wind { border-left-color: var(--wind) !important; }
-        .el-physical { border-left-color: var(--phys) !important; }
-        .el-heal { border-left-color: var(--heal) !important; }
-        .el-void { border-left-color: var(--void) !important; }
+        .skill-card:hover { transform: translateX(4px); background: #1e2433; }
+        .skill-card.selected { border-color: #ffcc00 !important; background: #232a3a; box-shadow: 0 0 8px rgba(255,204,0,0.2); }
+        .card-tier { position: absolute; top: 10px; right: 10px; font-size: 0.6rem; color: var(--tier-gold); font-weight: bold; }
     </style>
 </head>
 <body onload="init()">
 
+    <!-- TOP SECTION: AUTONOMOUS SCALING COMBAT -->
     <div id="battlefield">
-        <div id="ui-overlay">HP: <span id="hp-view">100</span>/100</div>
+        <div id="ui-overlay">
+            <div>VITALS: <span id="hp-view" style="color: #ff4d4d;">100</span>/100</div>
+            <div>SURVIVED: <span id="timer-view" style="color: #00d4ff;">0s</span></div>
+            <div>DANGER LEVEL: <span id="danger-view" style="color: var(--tier-gold);">1</span></div>
+        </div>
         <div id="player"></div>
     </div>
 
+    <!-- BOTTOM SECTION: RECURSIVE LAB -->
     <div id="gameplay-panel">
         
+        <!-- Left Tab List -->
         <div class="column" id="library-zone">
-            <div class="section-title">Genetic Matrix</div>
+            <div class="section-title">Genetic Grimoire</div>
             <div class="element-tabs">
                 <div class="tab active" onclick="switchTab('all')">All</div>
                 <div class="tab" onclick="switchTab('physical')">Phys</div>
@@ -134,65 +152,43 @@
             <div id="library-list"></div>
         </div>
 
+        <!-- Right Timeline & Synthesis Operations -->
         <div class="column" id="center-zone">
             
             <div id="action-bar-container">
-                <div class="section-title">Action Timeline Sequence (Click card to assign, click slot to wipe)</div>
+                <div class="section-title">Execution Timeline (Map skills to combat incoming escalations)</div>
                 <div class="slots-row">
-                    <div class="action-slot" onclick="clearSlot(0)" id="slot-0">Empty</div>
-                    <div class="action-slot" onclick="clearSlot(1)" id="slot-1">Empty</div>
-                    <div class="action-slot" onclick="clearSlot(2)" id="slot-2">Empty</div>
-                    <div class="action-slot" onclick="clearSlot(3)" id="slot-3">Empty</div>
-                    <div class="action-slot" onclick="clearSlot(4)" id="slot-4">Empty</div>
+                    <div class="action-slot" onclick="clearSlot(0)" id="slot-0"><div>Empty</div></div>
+                    <div class="action-slot" onclick="clearSlot(1)" id="slot-1"><div>Empty</div></div>
+                    <div class="action-slot" onclick="clearSlot(2)" id="slot-2"><div>Empty</div></div>
+                    <div class="action-slot" onclick="clearSlot(3)" id="slot-3"><div>Empty</div></div>
+                    <div class="action-slot" onclick="clearSlot(4)" id="slot-4"><div>Empty</div></div>
                 </div>
             </div>
 
             <div id="forge-container">
-                <div class="section-title" style="text-align: center;">Mutation Core</div>
-                <div style="font-size: 0.7rem; color: #aaa; text-align: center; margin-bottom: 10px;">Select a skill from the matrix, then click an injection catalyst slot</div>
+                <div class="section-title" style="text-align: center;">Recursive Mutation Alchemist</div>
+                <div style="font-size: 0.65rem; color: #888; text-align: center; margin-bottom: 5px;">High-tier combinations are REQUIRED to eliminate Late-game Boss threats.</div>
                 <div class="forge-slots">
-                    <div class="forge-slot" id="forge-0" onclick="loadForgeSlot(0)">Catalyst A</div>
+                    <div class="forge-slot" id="forge-0" onclick="loadForgeSlot(0)">Matrix Base A</div>
                     <div style="font-size: 1.5rem; color: var(--border-blue);">+</div>
-                    <div class="forge-slot" id="forge-1" onclick="loadForgeSlot(1)">Catalyst B</div>
+                    <div class="forge-slot" id="forge-1" onclick="loadForgeSlot(1)">Matrix Base B</div>
                 </div>
-                <button id="forge-btn" onclick="fuseSkills()" disabled>Forced Synthesis</button>
+                <button id="forge-btn" onclick="fuseSkills()" disabled>Trigger Advanced Mutation</button>
             </div>
 
         </div>
     </div>
 
 <script>
-    // System Skill Engine Database
+    // Primary Seed Engine Library
     let skillDatabase = {
-        "Strike": { name: "Basic Strike", element: "physical", behavior: "attack", color: "var(--phys)", vfx: "var(--phys)" },
-        "Flicker": { name: "Flame Flicker", element: "fire", behavior: "attack", color: "var(--fire)", vfx: "var(--fire)" },
-        "Drop": { name: "Water Drop", element: "water", behavior: "attack", color: "var(--water)", vfx: "var(--water)" },
-        "Gust": { name: "Zephyr Gust", element: "wind", behavior: "attack", color: "var(--wind)", vfx: "var(--wind)" },
-        "Mend": { name: "Minor Mend", element: "heal", behavior: "heal", color: "var(--heal)", vfx: "#85e3ff" },
-        "Whisper": { name: "Void Whisper", element: "void", behavior: "mind_control", color: "var(--void)", vfx: "var(--void)" }
-    };
-
-    // The Custom Evolution Tree
-    const fusionMatrix = {
-        // Attack fusions
-        "fire+physical": { name: "Blazing Vanguard", element: "fire", behavior: "attack", color: "var(--fire)" },
-        "physical+water": { name: "Flowing Fluidity", element: "water", behavior: "attack", color: "var(--water)" },
-        "physical+wind": { name: "Cyclone Pierce", element: "wind", behavior: "attack", color: "var(--wind)" },
-        
-        // Complex Utilities
-        "fire+heal": { name: "Cauterize Burn", element: "fire", behavior: "heal", color: "#ff9900", description: "Heavy explosive burst heal" },
-        "heal+wind": { name: "Soothing Breeze", element: "wind", behavior: "buff", color: "#b3ffec", description: "Gain hyper movement speed/immunity" },
-        "heal+physical": { name: "Leech Strike", element: "physical", behavior: "attack", color: "#ff66b2", description: "Siphon enemy vital force" },
-        
-        // Mind Control mutations
-        "physical+void": { name: "Intimidate", element: "void", behavior: "mind_control", color: "#7a00cc" },
-        "void+water": { name: "Liquid Delusion", element: "void", behavior: "mind_control", color: "#330066" },
-        "fire+void": { name: "Synapse Overload", element: "void", behavior: "mind_control", color: "#e60073" },
-        
-        // Elemental Pairs
-        "fire+water": { name: "Scalding Vapor", element: "fire", behavior: "attack", color: "#e066ff" },
-        "fire+wind": { name: "Plasma Flare", element: "fire", behavior: "attack", color: "#ffcc00" },
-        "water+wind": { name: "Typhoon Vortex", element: "water", behavior: "attack", color: "#00ffff" }
+        "Strike": { name: "Basic Strike", elements: ["physical"], behaviors: ["attack"], tier: 1, size: 45, color: "var(--phys)", force: 1 },
+        "Flicker": { name: "Flame Flicker", elements: ["fire"], behaviors: ["attack"], tier: 1, size: 55, color: "var(--fire)", force: 1 },
+        "Drop": { name: "Water Drop", elements: ["water"], behaviors: ["attack"], tier: 1, size: 50, color: "var(--water)", force: 1 },
+        "Gust": { name: "Zephyr Gust", elements: ["wind"], behaviors: ["attack"], tier: 1, size: 65, color: "var(--wind)", force: 1 },
+        "Mend": { name: "Minor Mend", elements: ["heal"], behaviors: ["heal"], tier: 1, size: 50, color: "var(--heal)", force: 1 },
+        "Whisper": { name: "Void Whisper", elements: ["void"], behaviors: ["mind_control"], tier: 1, size: 40, color: "var(--void)", force: 1 }
     };
 
     let playerInventory = ["Strike", "Flicker", "Drop", "Gust", "Mend", "Whisper"]; 
@@ -201,38 +197,42 @@
     let forgeSlots = [null, null];
     let currentTab = "all";
 
+    // --- GAME ENGINE STATE variables ---
     let playerHp = 100;
     let isInvulnerable = false;
+    let runTimeSeconds = 0;
     let currentActionIndex = 0;
+    
     let actionTicker = 0;
-    let enemySpawnTimer = 0;
+    let spawnCounter = 0;
+    let globalFrameCount = 0;
+
+    const prefixes = { fire: "Searing", water: "Torrential", wind: "Gale-Force", physical: "Ruinous", heal: "Rejuvenating", void: "Eldritch" };
+    const nouns = { attack: "Nova", heal: "Aegis", buff: "Phantom Shift", mind_control: "Singularity" };
 
     function init() {
         renderLibrary();
         renderHotbar();
-        setInterval(gameLoop, 50);
+        setInterval(gameLoop, 50); // 20 Ticks per second
     }
 
-    // --- INTERFACE ENGINE ---
+    // --- INTERFACE RENDERS ---
     function renderLibrary() {
         const list = document.getElementById("library-list");
         list.innerHTML = "";
-        
         playerInventory.forEach(id => {
             const skill = skillDatabase[id];
-            if (currentTab !== "all" && skill.element !== currentTab) return;
+            if (currentTab !== "all" && skill.elements[0] !== currentTab) return;
 
             const card = document.createElement("div");
-            card.className = `skill-card el-${skill.element}`;
+            card.className = `skill-card el-${skill.elements[0]}`;
             if (selectedLibraryId === id) card.classList.add("selected");
             
-            let desc = skill.description || `${skill.element.toUpperCase()} • ${skill.behavior.toUpperCase()}`;
-            card.innerHTML = `<strong>${skill.name}</strong><br><span style="font-size:0.65rem;color:#aaa;">${desc}</span>`;
-            
-            card.onclick = () => {
-                selectedLibraryId = (selectedLibraryId === id) ? null : id;
-                renderLibrary();
-            };
+            card.innerHTML = `
+                <strong>${skill.name}</strong> <span class="card-tier">T${skill.tier}</span><br>
+                <span style="font-size:0.65rem;color:#aaa;">POW: ${skill.force} • AOE: ${skill.size}px<br>[${skill.behaviors.join(" + ").toUpperCase()}]</span>
+            `;
+            card.onclick = () => { selectedLibraryId = (selectedLibraryId === id) ? null : id; renderLibrary(); };
             list.appendChild(card);
         });
     }
@@ -242,14 +242,11 @@
             const slot = document.getElementById(`slot-${i}`);
             const skillId = activeHotbar[i];
             if(skillId) {
+                const skill = skillDatabase[skillId];
                 slot.className = "action-slot filled";
-                slot.style.borderLeft = `4px solid ${skillDatabase[skillId].color}`;
-                slot.innerText = skillDatabase[skillId].name;
-            } else {
-                slot.className = "action-slot";
-                slot.style.borderLeft = "none";
-                slot.innerText = "Empty";
-            }
+                slot.style.borderLeft = `4px solid ${skill.color}`;
+                slot.innerHTML = `<div>${skill.name}</div><div class="slot-tier">Tier ${skill.tier}</div>`;
+            } else { slot.className = "action-slot"; slot.style.borderLeft = "none"; slot.innerHTML = "<div>Empty</div>"; }
         }
     }
 
@@ -263,206 +260,261 @@
     function loadForgeSlot(slotIndex) {
         if (!selectedLibraryId) return;
         forgeSlots[slotIndex] = selectedLibraryId;
-        document.getElementById(`forge-${slotIndex}`).innerText = skillDatabase[selectedLibraryId].name;
-        document.getElementById(`forge-${slotIndex}`).style.borderColor = skillDatabase[selectedLibraryId].color;
-        
+        const skill = skillDatabase[selectedLibraryId];
+        const slotDom = document.getElementById(`forge-${slotIndex}`);
+        slotDom.innerHTML = `<div>${skill.name}</div><span style='color:var(--tier-gold);font-size:0.6rem;'>Tier ${skill.tier}</span>`;
+        slotDom.style.borderColor = skill.color;
         selectedLibraryId = null;
         renderLibrary();
         document.getElementById("forge-btn").disabled = !(forgeSlots[0] && forgeSlots[1]);
     }
 
+    // --- SYNTHESIS PIPELINE ---
     function fuseSkills() {
         if (!forgeSlots[0] || !forgeSlots[1]) return;
+        let skillA = skillDatabase[forgeSlots[0]];
+        let skillB = skillDatabase[forgeSlots[1]];
         
-        let el1 = skillDatabase[forgeSlots[0]].element;
-        let el2 = skillDatabase[forgeSlots[1]].element;
-        let key = [el1, el2].sort().join("+");
-        let result = fusionMatrix[key];
-
-        if (result) {
-            let parsedId = result.name.replace(/\s+/g, '');
-            if (!playerInventory.includes(parsedId)) {
-                skillDatabase[parsedId] = result;
-                playerInventory.push(parsedId);
-                alert(`MUTATION SUCCESS! Discovered: "${result.name}"!`);
-            } else {
-                alert(`You refined your muscle memory for "${result.name}".`);
-            }
-        } else {
-            alert("The structural grid destabilized. Fused elements dissolved into static.");
+        let combinedElements = Array.from(new Set([...skillA.elements, ...skillB.elements]));
+        let combinedBehaviors = Array.from(new Set([...skillA.behaviors, ...skillB.behaviors]));
+        
+        if (combinedBehaviors.includes("heal") && combinedElements.includes("wind")) {
+            if(!combinedBehaviors.includes("buff")) combinedBehaviors.push("buff");
         }
 
+        let calculatedTier = Math.max(skillA.tier, skillB.tier) + 1;
+        let calculatedSize = Math.max(skillA.size, skillB.size) + 20; 
+        let calculatedForce = skillA.force + skillB.force + 1; // Pure health mitigation value scaling
+
+        let prefix = prefixes[combinedElements[0]] || "Unstable";
+        let noun = nouns[combinedBehaviors[combinedBehaviors.length - 1]] || "Cataclysm";
+        let generatedName = `${prefix} ${noun} Mk-${calculatedTier}`;
+
+        let uniqueId = "Skill_" + Date.now();
+        skillDatabase[uniqueId] = {
+            name: generatedName, elements: combinedElements, behaviors: combinedBehaviors,
+            tier: calculatedTier, size: calculatedSize, force: calculatedForce, color: skillA.color
+        };
+
+        playerInventory.push(uniqueId);
         forgeSlots = [null, null];
-        document.getElementById("forge-0").innerText = "Catalyst A";
-        document.getElementById("forge-0").style.borderColor = "#555";
-        document.getElementById("forge-1").innerText = "Catalyst B";
-        document.getElementById("forge-1").style.borderColor = "#555";
+        document.getElementById("forge-0").innerHTML = "Matrix Base A"; document.getElementById("forge-0").style.borderColor = "#444";
+        document.getElementById("forge-1").innerHTML = "Matrix Base B"; document.getElementById("forge-1").style.borderColor = "#444";
         document.getElementById("forge-btn").disabled = true;
         renderLibrary();
     }
 
     document.querySelectorAll(".action-slot").forEach((slot, index) => {
         slot.addEventListener("click", () => {
-            if (selectedLibraryId) {
-                activeHotbar[index] = selectedLibraryId;
-                selectedLibraryId = null;
-                renderLibrary();
-                renderHotbar();
-            }
+            if (selectedLibraryId) { activeHotbar[index] = selectedLibraryId; selectedLibraryId = null; renderLibrary(); renderHotbar(); }
         });
     });
 
-    function clearSlot(index) {
-        if (!selectedLibraryId) {
-            activeHotbar[index] = null;
-            renderHotbar();
+    function clearSlot(index) { if (!selectedLibraryId) { activeHotbar[index] = null; renderHotbar(); } }
+
+    // --- DYNAMIC ESCALATION RUNTIME LOOP ---
+    function gameLoop() {
+        globalFrameCount++;
+        actionTicker++;
+        spawnCounter++;
+
+        // Calculate metrics dynamically based on elapsed run timeline
+        runTimeSeconds = Math.floor(globalFrameCount / 20);
+        let dangerLevel = 1 + Math.floor(runTimeSeconds / 15); // Escalates every 15 seconds
+        
+        // Dynamic Spawn Rate Calibration Engine: Spawns get faster over time!
+        let baseSpawnRateThreshold = Math.max(10, 45 - (dangerLevel * 2.5)); 
+
+        document.getElementById("timer-view").innerText = runTimeSeconds + "s";
+        document.getElementById("danger-view").innerText = dangerLevel;
+
+        if (spawnCounter >= baseSpawnRateThreshold) {
+            spawnAdaptiveEnemy(dangerLevel);
+            spawnCounter = 0;
+        }
+
+        if (actionTicker >= 22) { executeNextAction(); actionTicker = 0; }
+
+        moveAndEvaluateEnemies(dangerLevel);
+        document.getElementById("hp-view").innerText = Math.max(0, Math.floor(playerHp));
+
+        if(playerHp <= 0) {
+            alert(`GAME OVER. You survived for ${runTimeSeconds} seconds and reached Danger Level ${dangerLevel}!`);
+            playerHp = 100; globalFrameCount = 0; activeHotbar = [null,null,null,null,null]; renderHotbar();
         }
     }
 
-    // --- LIVE COMBAT INTERACTION ENGINE ---
-    function gameLoop() {
-        actionTicker++;
-        enemySpawnTimer++;
+    function spawnAdaptiveEnemy(dangerLevel) {
+        const b = document.getElementById("battlefield");
+        const enemy = document.createElement("div");
+        enemy.className = "enemy";
+        
+        let hp = 1 + Math.floor(dangerLevel * 0.6);
+        let type = "normal";
 
-        if (enemySpawnTimer >= 45) { spawnEnemy(); enemySpawnTimer = 0; }
-        if (actionTicker >= 25) { executeNextAction(); actionTicker = 0; }
+        // Procedural tier determination rolls
+        let spawnRoll = Math.random() * dangerLevel;
+        if (spawnRoll > 7) {
+            type = "boss";
+            enemy.classList.add("boss");
+            hp = 15 + (dangerLevel * 2);
+            enemy.innerText = "BOSS";
+        } else if (spawnRoll > 3) {
+            type = "elite";
+            enemy.classList.add("elite");
+            hp = 4 + dangerLevel;
+            enemy.innerText = "⭐";
+        } else {
+            enemy.innerText = hp;
+        }
 
-        moveEnemies();
-        document.getElementById("hp-view").innerText = Math.floor(playerHp);
+        enemy.dataset.hp = hp;
+        enemy.dataset.maxHp = hp;
+        enemy.dataset.type = type;
+
+        let verticalOffset = Math.floor(Math.random() * 50) - 25;
+        enemy.style.transform = `translateY(${verticalOffset}px)`;
+        b.appendChild(enemy);
     }
 
     function executeNextAction() {
         let startingNode = currentActionIndex;
         let foundAction = null;
-
         for (let i = 0; i < 5; i++) {
             let evalIndex = (startingNode + i) % 5;
             if (activeHotbar[evalIndex] !== null) {
                 foundAction = activeHotbar[evalIndex];
                 currentActionIndex = (evalIndex + 1) % 5;
-                
                 document.querySelectorAll(".action-slot").forEach(s => s.style.boxShadow = "none");
-                document.getElementById(`slot-${evalIndex}`).style.boxShadow = "0 0 12px var(--border-blue)";
+                document.getElementById(`slot-${evalIndex}`).style.boxShadow = "0 0 14px var(--border-blue)";
                 break;
             }
         }
-
-        if (foundAction) { processSkillBehavior(skillDatabase[foundAction]); }
+        if (foundAction) { executeSkillPayload(skillDatabase[foundAction]); }
     }
 
-    function processSkillBehavior(skill) {
+    function executeSkillPayload(skill) {
         const player = document.getElementById("player");
         const pRect = player.getBoundingClientRect();
         const enemies = Array.from(document.querySelectorAll(".enemy"));
 
-        // Trigger Shockwave Burst
+        // Expanding Visual Wave Payload
         const vfx = document.createElement("div");
         vfx.className = "vfx";
-        vfx.style.left = (pRect.left + 12) + "px";
-        vfx.style.top = (pRect.top + 12) + "px";
+        vfx.style.left = (pRect.left + 12) + "px"; vfx.style.top = (pRect.top + 12) + "px";
         vfx.style.background = skill.color;
         document.body.appendChild(vfx);
-        setTimeout(() => vfx.remove(), 400);
+        
+        vfx.animate([
+            { width: '0px', height: '0px', opacity: 1 },
+            { width: skill.size + 'px', height: skill.size + 'px', opacity: 0 }
+        ], { duration: 350, easing: 'ease-out' });
+        setTimeout(() => vfx.remove(), 350);
 
-        switch(skill.behavior) {
-            case "attack":
-                if (enemies.length > 0) {
-                    let normalEnemies = enemies.filter(e => !e.classList.contains("mind-controlled"));
-                    if(normalEnemies.length > 0) animateProjectile(pRect.left + 20, pRect.top + 12, normalEnemies[0], "damage");
-                }
-                break;
-
-            case "heal":
-                playerHp = Math.min(100, playerHp + 20);
-                document.getElementById("battlefield").style.backgroundColor = "rgba(46, 204, 113, 0.2)";
-                setTimeout(() => { document.getElementById("battlefield").style.backgroundColor = "transparent"; }, 150);
-                break;
-
-            case "buff": // Movement / Phantom Shift
+        skill.behaviors.forEach(behavior => {
+            if (behavior === "heal") {
+                playerHp = Math.min(100, playerHp + (6 * skill.force));
+                document.getElementById("battlefield").style.backgroundColor = "rgba(46, 204, 113, 0.15)";
+                setTimeout(() => { document.getElementById("battlefield").style.backgroundColor = "transparent"; }, 100);
+            }
+            
+            if (behavior === "buff") {
                 isInvulnerable = true;
-                player.style.background = "#ffcc00";
-                player.style.boxShadow = "0 0 25px #ffcc00";
+                player.style.background = "var(--tier-gold)";
                 setTimeout(() => {
-                    isInvulnerable = false;
-                    player.style.background = "#fff";
-                    player.style.boxShadow = "0 0 15px var(--border-blue)";
-                }, 1200);
-                break;
+                    isInvulnerable = false; player.style.background = "#fff";
+                }, 800 + (skill.tier * 150));
+            }
 
-            case "mind_control":
-                if (enemies.length > 0) {
-                    let normalEnemies = enemies.filter(e => !e.classList.contains("mind-controlled"));
-                    if(normalEnemies.length > 0) animateProjectile(pRect.left + 20, pRect.top + 12, normalEnemies[0], "charm");
+            if (behavior === "attack") {
+                // High Tier multi-targeting calculations
+                let maxTargets = Math.floor(skill.tier);
+                let targeted = 0;
+                
+                for(let i=0; i<enemies.length; i++) {
+                    let m = enemies[i];
+                    if (!m.classList.contains("mind-controlled") && targeted < maxTargets) {
+                        animateProjectile(pRect.left + 20, pRect.top + 12, m, "damage", skill.force, skill.color);
+                        targeted++;
+                    }
                 }
-                break;
-        }
+            }
+
+            if (behavior === "mind_control") {
+                let validEnemies = enemies.filter(e => !e.classList.contains("mind-controlled"));
+                if (validEnemies.length > 0) {
+                    animateProjectile(pRect.left + 20, pRect.top + 12, validEnemies[0], "charm", skill.force, skill.color);
+                }
+            }
+        });
     }
 
-    function animateProjectile(sx, sy, targetDom, payloadType) {
+    function animateProjectile(sx, sy, targetDom, type, power, color) {
         if (!targetDom) return;
-        const b = document.createElement("div");
-        b.style.position = "absolute"; b.style.width = "8px"; b.style.height = "8px";
-        b.style.borderRadius = "50%"; b.style.background = "#fff";
-        b.style.left = sx + 'px'; b.style.top = sy + 'px';
-        b.style.transition = "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)";
-        b.style.zindex = "99";
-        document.body.appendChild(b);
+        const p = document.createElement("div");
+        p.className = "projectile";
+        p.style.width = "10px"; p.style.height = "10px";
+        p.style.background = color || "#fff";
+        p.style.boxShadow = `0 0 8px ${color}`;
+        p.style.left = sx + 'px'; p.style.top = sy + 'px';
+        document.getElementById("battlefield").appendChild(p);
 
         setTimeout(() => {
-            const tRect = targetDom.getBoundingClientRect();
-            b.style.left = tRect.left + "px"; b.style.top = tRect.top + "px";
-        }, 10);
+            p.style.left = (targetDom.offsetLeft + 15) + "px";
+            p.style.top = (targetDom.offsetTop + 15) + "px";
+        }, 20);
 
         setTimeout(() => {
-            b.remove();
-            if (targetDom) {
-                if (payloadType === "damage") {
-                    targetDom.remove();
-                } else if (payloadType === "charm") {
+            p.remove();
+            if (targetDom && targetDom.parentNode) {
+                if (type === "damage") {
+                    let currentHp = parseInt(targetDom.dataset.hp) - power;
+                    if(currentHp <= 0) {
+                        targetDom.remove();
+                    } else {
+                        targetDom.dataset.hp = currentHp;
+                        targetDom.innerText = (targetDom.dataset.type === "normal") ? currentHp : targetDom.innerText;
+                    }
+                } else if (type === "charm") {
                     targetDom.classList.add("mind-controlled");
                 }
             }
-        }, 220);
+        }, 180);
     }
 
-    function spawnEnemy() {
-        const b = document.getElementById("battlefield");
-        const enemy = document.createElement("div");
-        enemy.className = "enemy";
-        let verticalOffset = Math.floor(Math.random() * 60) - 30;
-        enemy.style.transform = `translateY(${verticalOffset}px)`;
-        b.appendChild(enemy);
-    }
-
-    function moveEnemies() {
+    function moveAndEvaluateEnemies(dangerLevel) {
         const enemies = document.querySelectorAll(".enemy");
+        // Base movement vector tracks danger acceleration slightly
+        let stepSpeed = 2.5 + (dangerLevel * 0.15);
+
         enemies.forEach(e => {
             let currentLeft = e.offsetLeft;
             
             if (e.classList.contains("mind-controlled")) {
-                // Mind Controlled marches backward right into incoming units
-                e.style.left = (currentLeft + 6) + "px";
+                e.style.left = (currentLeft + 4) + "px";
                 
-                // Scan for collision damage against oncoming spawn vectors
-                const allMobs = document.querySelectorAll(".enemy:not(.mind-controlled)");
-                allMobs.forEach(m => {
+                // Friendly collision checks
+                const hostileTargets = document.querySelectorAll(".enemy:not(.mind-controlled)");
+                hostileTargets.forEach(m => {
                     if (Math.abs(m.offsetLeft - e.offsetLeft) < 25) {
-                        m.remove(); e.remove(); // Mutually assured destruction
+                        let chp = parseInt(m.dataset.hp) - parseInt(e.dataset.hp);
+                        if(chp <= 0) m.remove(); else { m.dataset.hp = chp; m.innerText = chp; }
+                        e.remove(); 
                     }
                 });
-
                 if (currentLeft > window.innerWidth) e.remove();
             } else {
-                // Normal Hostile approach vector
                 if (currentLeft <= 140) { 
                     e.remove();
                     if (!isInvulnerable) {
-                        playerHp = Math.max(0, playerHp - 15);
-                        document.getElementById("battlefield").style.backgroundColor = "rgba(255,0,0,0.2)";
-                        setTimeout(() => { document.getElementById("battlefield").style.backgroundColor = "transparent"; }, 150);
+                        // Bosses completely break lines dealing lethal penalty weights
+                        let damagePenalty = (e.dataset.type === "boss") ? 60 : (e.dataset.type === "elite") ? 30 : 10;
+                        playerHp = Math.max(0, playerHp - damagePenalty);
+                        document.getElementById("battlefield").style.backgroundColor = "rgba(255,0,0,0.3)";
+                        setTimeout(() => { document.getElementById("battlefield").style.backgroundColor = "transparent"; }, 100);
                     }
                 } else {
-                    e.style.left = (currentLeft - 3.5) + "px";
+                    e.style.left = (currentLeft - stepSpeed) + "px";
                 }
             }
         });
